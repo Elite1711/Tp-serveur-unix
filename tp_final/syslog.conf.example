@@ -1,0 +1,49 @@
+# syslog.conf.example — Configuration syslog pour myserverd
+# TP Final Serveur UNIX — L3 Informatique
+#
+# Ce fichier montre la configuration à ajouter dans /etc/rsyslog.conf
+# (ou /etc/syslog.conf selon la distribution) pour rediriger les logs
+# du daemon myserverd vers un fichier dédié.
+#
+# UTILISATION :
+#   Copier les lignes ci-dessous dans /etc/rsyslog.conf puis redémarrer rsyslog :
+#   sudo systemctl restart rsyslog
+#   ou
+#   sudo service rsyslog restart
+#
+# Vérification en temps réel :
+#   tail -f /var/log/myserverd.log
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Redirection des messages de facility LOG_DAEMON vers /var/log/myserverd.log
+# Cela capture tous les appels syslog() faits avec openlog("myserverd", ...)
+# ─────────────────────────────────────────────────────────────────────────────
+
+daemon.*                        /var/log/myserverd.log
+
+# Pour filtrer uniquement les niveaux WARNING et supérieurs (erreurs) :
+# daemon.warn                   /var/log/myserverd-errors.log
+
+# Pour capturer aussi les messages dans le log système général :
+# daemon.*                      /var/log/syslog
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Niveaux de log utilisés par myserverd (voir src/daemon.c et src/server.c)
+# ─────────────────────────────────────────────────────────────────────────────
+#
+#   openlog("myserverd", LOG_PID | LOG_CONS, LOG_DAEMON);
+#
+#   syslog(LOG_INFO,    "Connexion acceptée de %s:%d", ip, port);
+#   syslog(LOG_INFO,    "Daemon démarré, PID=%d", getpid());
+#   syslog(LOG_WARNING, "Client déconnecté brutalement (fd=%d)", fd);
+#   syslog(LOG_ERR,     "fork() échoué : %m");
+#   syslog(LOG_ERR,     "bind() impossible sur le port %d : %m", PORT);
+#   syslog(LOG_NOTICE,  "Arrêt propre du daemon sur signal SIGTERM");
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# Création du fichier de log et permissions
+# ─────────────────────────────────────────────────────────────────────────────
+#
+#   sudo touch /var/log/myserverd.log
+#   sudo chmod 640 /var/log/myserverd.log
+#   sudo chown root:adm /var/log/myserverd.log
